@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}{{ note["title"] or "Untitled" }} — DeadlineHub{% endblock %}
+
+{% block content %}
+<main class="note-editor-page container">
+    <div class="note-editor-topbar">
+        <a class="btn btn-secondary" href="{{ url_for('notes') }}">← Notes</a>
+        <div class="note-save-status" data-note-save-status>✓ Saved</div>
+        <div class="note-editor-actions">
+            <form method="POST" action="{{ url_for('toggle_note_pin', note_id=note['id']) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button class="btn btn-secondary" type="submit">{{ "📌 Unpin" if note["pinned"] else "📌 Pin" }}</button>
+            </form>
+            <form method="POST" action="{{ url_for('delete_note', note_id=note['id']) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button class="btn btn-danger" type="submit" data-delete="Delete this note?">🗑 Delete</button>
+            </form>
+        </div>
+    </div>
+
+    <form class="note-editor panel" method="POST" action="{{ url_for('save_note', note_id=note['id']) }}" data-note-editor>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input class="note-title-input" type="text" name="title" value="{{ note['title'] }}" placeholder="Untitled" aria-label="Note title" maxlength="200">
+        <div class="note-toolbar" role="toolbar" aria-label="Note formatting">
+            <button type="button" data-note-command="bold" title="Bold"><strong>B</strong></button>
+            <button type="button" data-note-command="italic" title="Italic"><em>I</em></button>
+            <button type="button" data-note-command="underline" title="Underline"><u>U</u></button>
+            <button type="button" data-note-command="formatBlock" data-note-value="h2" title="Heading">H</button>
+            <button type="button" data-note-command="insertUnorderedList" title="Bullet list">• List</button>
+            <button type="button" data-note-command="insertOrderedList" title="Numbered list">1. List</button>
+            <button type="button" data-note-command="formatBlock" data-note-value="blockquote" title="Quote">❝</button>
+            <button type="button" data-note-command="formatBlock" data-note-value="pre" title="Code block">&lt;/&gt;</button>
+        </div>
+        <div class="note-content-editor" contenteditable="true" data-note-content role="textbox" aria-label="Note content">{{ note["content"]|safe }}</div>
+        <textarea name="content" data-note-content-input hidden></textarea>
+        <div class="note-editor-footer">
+            <span>Auto-saved locally as you type</span>
+            <span data-note-save-time>Last saved {{ note["updated_at"][:16].replace("T", " ") }}</span>
+        </div>
+    </form>
+</main>
+{% endblock %}

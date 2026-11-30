@@ -1,0 +1,357 @@
+{% extends "base.html" %}
+{% from "base.html" import icon_logo with context %}
+{% block title %}Dashboard — DeadlineHub{% endblock %}
+
+{% block content %}
+<main class="dashboard container">
+    <section class="hero">
+        <div>
+            <h1>{{ icon_logo('hero-logo') }}{{ greeting }}, {{ name }} 👋</h1>
+            <p>{% if upcoming_count == 0 %}You're all caught up. Enjoy the breathing room!{% elif upcoming_count == 1 %}You have <strong>1 deadline coming up.</strong> Stay on top of it!{% else %}You have <strong>{{ upcoming_count }} deadlines coming up.</strong> Stay on top of them!{% endif %}</p>
+        </div>
+        <div class="hero-date">📅 <span>{{ today_display }}</span></div>
+    </section>
+
+    <div class="dashboard-layout">
+        <section class="main-column">
+            <div class="stats">
+                <button class="stat-card stat-filter" type="button" data-stat-filter="All">
+                    <div class="stat-label">Total</div>
+                    <div class="stat-value">{{ total }}</div>
+                    <span class="stat-hint">View all →</span>
+                </button>
+                <button class="stat-card stat-filter" type="button" data-stat-filter="Pending">
+                    <div class="stat-label">Pending</div>
+                    <div class="stat-value">{{ pending }}</div>
+                    <span class="stat-hint">Needs action →</span>
+                </button>
+                <button class="stat-card stat-filter" type="button" data-stat-filter="Completed">
+                    <div class="stat-label">Completed</div>
+                    <div class="stat-value">{{ completed }}</div>
+                    <span class="stat-hint">See completed →</span>
+                </button>
+                <button class="stat-card stat-filter" type="button" data-stat-filter="All">
+                    <div class="stat-label">Completion</div>
+                    <div class="stat-value">{{ completion }}%</div>
+                    <span class="stat-hint">Keep going →</span>
+                </button>
+            </div>
+
+            <div class="panel progress-panel">
+                <div class="section-head">
+                    <div>
+                        <h3>Overall Progress</h3>
+                        <p>Keep completing deadlines to increase your progress.</p>
+                    </div>
+                    <strong>{{ completion }}%</strong>
+                </div>
+                <div class="progress-meta">
+                    <span>{{ completed }} of {{ total }} completed</span>
+                    <span>{{ overdue }} overdue</span>
+                </div>
+                <div class="progress-track">
+                    <div class="progress-fill" style="--progress: {{ completion }}%;"></div>
+                </div>
+
+                <div class="quick-actions">
+                    <a class="quick-action" href="#add-deadline">＋ Add Deadline</a>
+                    <a class="quick-action" href="#calendar" data-open-calendar>📅 Calendar</a>
+                    <a class="quick-action" href="{{ url_for('notes') }}">📝 Notes</a>
+                    <a class="quick-action" href="{{ url_for('profile') }}">👤 Profile</a>
+                    <a class="quick-action" href="#deadlines">🔍 Search</a>
+                </div>
+            </div>
+
+            <div class="panel add-panel" id="add-deadline">
+                <div class="section-head">
+                    <div>
+                        <h3>Add a Deadline</h3>
+                        <p>Capture it now so you don't have to remember it later.</p>
+                    </div>
+                </div>
+
+                <form action="{{ url_for('add_deadline') }}" method="POST" class="form-grid">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <div class="field">
+                        <label for="title">Deadline title</label>
+                        <input id="title" name="title" type="text" placeholder="e.g. Control Systems assignment" required>
+                    </div>
+
+                    <div class="field">
+                        <label for="category">Category</label>
+                        <select id="category" name="category" required>
+                            <option value="Assignment">Assignment</option>
+                            <option value="Exam">Exam</option>
+                            <option value="Project">Project</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+
+                    <div class="field">
+                        <label for="priority">Priority</label>
+                        <select id="priority" name="priority">
+                            <option value="High">High</option>
+                            <option value="Medium" selected>Medium</option>
+                            <option value="Low">Low</option>
+                        </select>
+                    </div>
+
+                    <div class="field">
+                        <label for="due_date">Due date</label>
+                        <input id="due_date" name="due_date" type="date" required>
+                    </div>
+
+                    <button class="btn btn-primary" type="submit">＋ Add</button>
+                </form>
+            </div>
+
+            <div class="panel filter-panel" id="deadlines">
+                <div class="section-head">
+                    <div>
+                        <h3>Your Deadlines</h3>
+                        <p>Search, filter and sort your work.</p>
+                    </div>
+                    <div class="result-count" data-result-count>0 deadlines</div>
+                </div>
+
+                <div class="search-section">
+                    <div class="filter-label">🔎 Search</div>
+                    <div class="search-wrap search-large">
+                        <span>⌕</span>
+                        <input class="search-input" data-search type="search"
+                               placeholder="Search deadlines..." autocomplete="off" spellcheck="false">
+                        <button class="search-clear" type="button" data-clear-search aria-label="Clear search" hidden>×</button>
+                    </div>
+                </div>
+
+                <div class="category-section">
+                    <div class="filter-label">🏷️ Categories</div>
+                    <div class="category-pills" role="group" aria-label="Deadline categories">
+                        <button type="button" class="category-pill active" data-category="All">All</button>
+                        <button type="button" class="category-pill" data-category="Assignment">Assignment</button>
+                        <button type="button" class="category-pill" data-category="Exam">Exam</button>
+                        <button type="button" class="category-pill" data-category="Project">Project</button>
+                        <button type="button" class="category-pill" data-category="Other">Other</button>
+                    </div>
+                </div>
+
+                <div class="advanced-filters">
+                    <div class="filter-label">🎯 Filters</div>
+                    <div class="advanced-filter-row">
+                        <select class="filter-btn" data-priority aria-label="Filter by priority">
+                            <option value="All">All priorities</option>
+                            <option value="High">High priority</option>
+                            <option value="Medium">Medium priority</option>
+                            <option value="Low">Low priority</option>
+                        </select>
+
+                        <select class="filter-btn" data-status aria-label="Filter by status">
+                            <option value="All">All status</option>
+                            <option value="Pending">Pending</option>
+                            <option value="Completed">Completed</option>
+                            <option value="Overdue">Overdue</option>
+                            <option value="Due Today">Due Today</option>
+                        </select>
+
+                        <select class="filter-btn" data-sort aria-label="Sort deadlines">
+                            <option value="date-asc">Due date ↑</option>
+                            <option value="date-desc">Due date ↓</option>
+                            <option value="priority">Highest priority</option>
+                            <option value="title">A–Z</option>
+                        </select>
+
+                        <button type="button" class="clear-filters-btn" data-clear-filters hidden>Clear all</button>
+                    </div>
+                </div>
+
+                <div class="active-filters" data-active-filters hidden></div>
+            </div>
+
+            <div class="deadline-list" data-deadline-list>
+                {% if deadlines %}
+                    {% for deadline in deadlines %}
+                    <article
+                        class="deadline-card priority-{{ deadline.priority|lower }}"
+                        data-deadline-card
+                        data-id="{{ deadline.id }}"
+                        data-title="{{ deadline.title }}"
+                        data-category="{{ deadline.category }}"
+                        data-priority="{{ deadline.priority }}"
+                        data-status="{{ deadline.status.text }}"
+                        data-date="{{ deadline.due_date }}"
+                    >
+                        <div class="priority-line"></div>
+
+                        <div>
+                            <h3 class="deadline-title {% if deadline.completed %}completed{% endif %}">
+                                {{ "✓ " if deadline.completed else "" }}{{ deadline.title }}
+                            </h3>
+                            <div class="deadline-meta">
+                                {{ deadline.category }} · {{ deadline.due_date }}
+                            </div>
+
+                            <div class="badges">
+                                <span class="badge priority-badge {{ deadline.priority|lower }}">
+                                    {% if deadline.priority == "High" %}🔴{% elif deadline.priority == "Medium" %}🟡{% else %}🟢{% endif %}
+                                    {{ deadline.priority }}
+                                </span>
+                                <span class="badge {{ deadline.status.class }}">
+                                    {{ deadline.status.text }}
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="card-actions">
+                            <form method="POST" action="{{ url_for('complete', deadline_id=deadline.id) }}">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <button class="icon-btn" type="submit"
+                                        title="{% if deadline.completed %}Mark pending{% else %}Mark done{% endif %}">
+                                    {% if deadline.completed %}↩{% else %}✓{% endif %}
+                                </button>
+                            </form>
+                            <a class="icon-btn" href="{{ url_for('edit_deadline', deadline_id=deadline.id) }}"
+                               title="Edit">✏</a>
+                            <form method="POST" action="{{ url_for('delete', deadline_id=deadline.id) }}">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <button class="icon-btn" type="submit" data-delete="Delete this deadline?"
+                                        title="Delete">🗑</button>
+                            </form>
+                        </div>
+                    </article>
+                    {% endfor %}
+
+                    <div class="empty-state filter-empty" data-filter-empty hidden>
+                        <div class="empty-icon">🔎</div>
+                        <h3>No matching deadlines</h3>
+                        <p>Try a different search, category, priority or status filter.</p>
+                    </div>
+                {% else %}
+                    <div class="empty-state no-deadlines-state">
+                        <div class="empty-icon">🎉</div>
+                        <h3>You're all caught up!</h3>
+                        <p>No deadlines yet. Add your first deadline above.</p>
+                    </div>
+                {% endif %}
+            </div>
+        </section>
+
+        <aside class="side-column">
+            <div class="panel reminder-panel">
+                <div class="section-head">
+                    <div>
+                        <h3>🔔 Reminders</h3>
+                        <p>Things that need your attention first.</p>
+                    </div>
+                </div>
+
+                <div class="reminder-list">
+                    {% if reminders %}
+                        {% for item in reminders %}
+                        <a class="reminder-item" href="{{ url_for('edit_deadline', deadline_id=item.id) }}">
+                            <div class="reminder-top">
+                                <span>
+                                    {% if item.status.class == "status-overdue" %}🔴
+                                    {% elif item.status.class == "status-today" %}🟠
+                                    {% elif item.priority == "High" %}🔥
+                                    {% else %}📅{% endif %}
+                                </span>
+                                <span class="reminder-title">{{ item.title }}</span>
+                            </div>
+                            <div class="reminder-meta">
+                                {{ item.category }} · {{ item.priority }} · {{ item.status.text }}
+                            </div>
+                        </a>
+                        {% endfor %}
+                    {% else %}
+                        <div class="reminder-empty">
+                            <div style="font-size:2rem;">🎉</div>
+                            <strong>Nothing urgent</strong>
+                            <div>You're all caught up.</div>
+                        </div>
+                    {% endif %}
+                </div>
+
+                <a class="view-all-link" href="#deadlines">View all deadlines →</a>
+
+                <div class="mini-stat-grid" style="margin-top:16px;">
+                    <div class="mini-stat">
+                        <strong>{{ overdue }}</strong>
+                        <span>Overdue</span>
+                    </div>
+                    <div class="mini-stat">
+                        <strong>{{ due_today }}</strong>
+                        <span>Today</span>
+                    </div>
+                    <div class="mini-stat">
+                        <strong>{{ high_priority }}</strong>
+                        <span>High priority</span>
+                    </div>
+                </div>
+
+                <button class="side-calendar-button" type="button" data-open-calendar>📅 Open Calendar</button>
+
+                <div class="mini-calendar" data-mini-calendar data-events='{{ calendar_events|tojson|safe }}'>
+                    <div class="mini-calendar-header">
+                        <button class="mini-cal-nav" type="button" data-mini-prev aria-label="Previous month">‹</button>
+                        <strong data-mini-title></strong>
+                        <button class="mini-cal-nav" type="button" data-mini-next aria-label="Next month">›</button>
+                    </div>
+                    <div class="mini-calendar-weekdays">
+                        <span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span>
+                    </div>
+                    <div class="mini-calendar-grid" data-mini-grid></div>
+                    <div class="mini-calendar-legend">
+                        <span><i class="mini-dot high"></i> High</span>
+                        <span><i class="mini-dot medium"></i> Medium</span>
+                        <span><i class="mini-dot low"></i> Low</span>
+                    </div>
+                </div>
+            </div>
+
+        </aside>
+    </div>
+
+    <div class="calendar-modal" data-calendar-modal aria-hidden="true">
+        <div class="calendar-modal-backdrop" data-close-calendar></div>
+        <section class="calendar-modal-card" role="dialog" aria-modal="true" aria-labelledby="calendar-modal-title">
+            <div class="calendar-modal-header">
+                <div>
+                    <span class="calendar-kicker">YOUR SCHEDULE</span>
+                    <h2 id="calendar-modal-title">Interactive Calendar</h2>
+                    <p>Click a date to see its deadlines.</p>
+                </div>
+                <button class="modal-close" type="button" data-close-calendar aria-label="Close calendar">×</button>
+            </div>
+
+            <div class="calendar" data-calendar data-events='{{ calendar_events|tojson|safe }}'>
+                <div class="calendar-toolbar">
+                    <div class="calendar-heading">
+                        <div class="calendar-title" data-calendar-title></div>
+                    </div>
+                    <div class="calendar-nav">
+                        <button class="icon-btn" type="button" data-prev title="Previous month">←</button>
+                        <button class="btn btn-secondary" type="button" data-today>Today</button>
+                        <button class="icon-btn" type="button" data-next title="Next month">→</button>
+                    </div>
+                </div>
+                <div class="calendar-legend" aria-label="Calendar legend">
+                    <span><i class="legend-dot high"></i> High</span>
+                    <span><i class="legend-dot medium"></i> Medium</span>
+                    <span><i class="legend-dot low"></i> Low</span>
+                    <span><i class="legend-dot completed"></i> Completed</span>
+                </div>
+                <div class="calendar-grid"></div>
+                <div class="selected-date-panel" data-selected-date>
+                    <h4 data-selected-title></h4>
+                    <div class="reminder-list" data-selected-list></div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <footer class="footer">
+        {{ icon_logo('logo-xs') }}
+        DeadlineHub · Stay organized. Stay ahead.
+    </footer>
+</main>
+{% endblock %}

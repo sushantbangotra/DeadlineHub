@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% from "base.html" import icon_logo with context %}
+{% block title %}Notes — DeadlineHub{% endblock %}
+
+{% block content %}
+<main class="notes-page container">
+    <section class="notes-heading">
+        <div>
+            <span class="eyebrow">YOUR SPACE</span>
+            <h1>{{ icon_logo('logo-inline-sm') }}Notes</h1>
+            <p>Write anything you want. Keep ideas, plans, study material or random thoughts in one place.</p>
+        </div>
+        <form method="POST" action="{{ url_for('create_note') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="btn btn-primary" type="submit">＋ New Note</button>
+        </form>
+    </section>
+
+    <section class="panel notes-toolbar">
+        <form class="notes-search" method="GET" action="{{ url_for('notes') }}">
+            <span aria-hidden="true">🔎</span>
+            <input type="search" name="q" value="{{ query }}" placeholder="Search your notes..." autocomplete="off">
+            {% if query %}<a class="search-clear note-search-clear" href="{{ url_for('notes') }}" aria-label="Clear note search">×</a>{% endif %}
+        </form>
+        <div class="notes-count">{{ notes|length }} note{{ "" if notes|length == 1 else "s" }}</div>
+    </section>
+
+    {% if notes %}
+    <section class="notes-grid">
+        {% for note in notes %}
+        <article class="note-card {% if note['pinned'] %}pinned{% endif %}">
+            <a class="note-card-main" href="{{ url_for('note_editor', note_id=note['id']) }}">
+                <div class="note-card-top">
+                    <span class="note-pin">{{ "📌" if note['pinned'] else "📝" }}</span>
+                    <time datetime="{{ note['updated_at'] }}">{{ note['updated_at'][:10] }}</time>
+                </div>
+                <h2>{{ note['title'] }}</h2>
+                <div class="note-preview">
+                    {{ note['content']|striptags|truncate(150, True, "…") if note['content'] else "Start writing..." }}
+                </div>
+            </a>
+            <div class="note-card-actions">
+                <form method="POST" action="{{ url_for('toggle_note_pin', note_id=note['id']) }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button class="icon-btn" type="submit" title="{{ 'Unpin' if note['pinned'] else 'Pin' }}">{{ "📌" if note['pinned'] else "📍" }}</button>
+                </form>
+                <a class="icon-btn" href="{{ url_for('note_editor', note_id=note['id']) }}" title="Edit">✏</a>
+                <form method="POST" action="{{ url_for('delete_note', note_id=note['id']) }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button class="icon-btn" type="submit" data-delete="Delete this note?" title="Delete">🗑</button>
+                </form>
+            </div>
+        </article>
+        {% endfor %}
+    </section>
+    {% else %}
+    <section class="panel notes-empty">
+        <div class="empty-icon">📝</div>
+        {% if query %}
+        <h2>No notes found</h2>
+        <p>Try another search term.</p>
+        <a class="btn btn-secondary" href="{{ url_for('notes') }}">Clear search</a>
+        {% else %}
+        <h2>Your notes are empty</h2>
+        <p>Start a note and write anything you want.</p>
+        <form method="POST" action="{{ url_for('create_note') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="btn btn-primary" type="submit">＋ Create your first note</button>
+        </form>
+        {% endif %}
+    </section>
+    {% endif %}
+</main>
+{% endblock %}

@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Edit Deadline — DeadlineHub{% endblock %}
+
+{% block content %}
+<main class="edit-page">
+    <section class="panel narrow">
+        <div class="section-head">
+            <div>
+                <h1>Edit Deadline</h1>
+                <p>Update the details and keep your schedule accurate.</p>
+            </div>
+            <a class="btn btn-secondary" href="{{ url_for('home') }}">← Back</a>
+        </div>
+
+        {% if error %}
+            <div class="error-box">⚠ {{ error }}</div>
+        {% endif %}
+
+        <form class="auth-form" method="POST" data-unsaved>
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="field">
+                <label for="title">Deadline title</label>
+                <input id="title" name="title" type="text" value="{{ deadline['title'] }}" required>
+            </div>
+
+            <div class="field">
+                <label for="category">Category</label>
+                <select id="category" name="category" required>
+                    {% for option in ["Assignment", "Exam", "Project", "Other"] %}
+                        <option value="{{ option }}" {% if deadline['category'] == option %}selected{% endif %}>
+                            {{ option }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="field">
+                <label for="priority">Priority</label>
+                <select id="priority" name="priority">
+                    {% for option in ["High", "Medium", "Low"] %}
+                        <option value="{{ option }}" {% if (deadline['priority'] or 'Medium') == option %}selected{% endif %}>
+                            {{ option }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="field">
+                <label for="due_date">Due date</label>
+                <input id="due_date" name="due_date" type="date" value="{{ deadline['due_date'] }}" required>
+            </div>
+
+            <button class="btn btn-primary" type="submit">✓ Save changes</button>
+        </form>
+    </section>
+</main>
+{% endblock %}

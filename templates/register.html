@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% from "base.html" import full_logo with context %}
+{% block title %}Create Account — DeadlineHub{% endblock %}
+
+{% block content %}
+<main class="auth-page">
+    <section class="auth-card">
+        <div class="auth-brand">
+            {{ full_logo() }}
+            <h1>Create your account</h1>
+            <p>Start organizing your deadlines today.</p>
+        </div>
+
+        {% if error %}<div class="error-box">⚠ {{ error }}</div>{% endif %}
+
+        <form class="auth-form" method="POST" autocomplete="off">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="field"><label for="name">Name</label><input id="name" name="name" type="text" placeholder="Your name" autocomplete="off" required></div>
+            <div class="field"><label for="email">Email</label><input id="email" name="email" type="email" placeholder="you@example.com" autocomplete="off" required></div>
+            <div class="field"><label for="password">Password</label><input id="password" name="password" type="password" minlength="6" placeholder="At least 6 characters" autocomplete="new-password" required></div>
+            <div class="field"><label for="pin">Login PIN</label><input id="pin" name="pin" type="password" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="6 digits" autocomplete="off" required><small class="field-help">You'll use this PIN for PIN login and password recovery.</small></div>
+            <div class="field"><label for="confirm-pin">Confirm PIN</label><input id="confirm-pin" name="confirm_pin" type="password" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="Repeat your PIN" autocomplete="off" required></div>
+            <button class="btn btn-primary" type="submit">Create account →</button>
+        </form>
+
+        <div class="auth-footer">Already have an account? <a href="{{ url_for('login') }}">Sign in</a></div>
+    </section>
+</main>
+{% endblock %}

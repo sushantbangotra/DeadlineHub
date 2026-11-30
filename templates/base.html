@@ -1,0 +1,94 @@
+{% macro icon_logo(size='') %}
+<span class="brand-logo {{ size }}" aria-hidden="true">
+    {% for t in all_themes %}
+    <img class="brand-img brand-img-{{ t }}" src="{{ url_for('static', filename='logo-badge-' ~ t ~ '.svg') }}" alt="">
+    {% endfor %}
+</span>
+{% endmacro %}
+
+{% macro full_logo() %}
+<span class="auth-logo">
+    {% for t in all_themes %}
+    <img class="brand-img brand-img-{{ t }}" src="{{ url_for('static', filename='logo-' ~ t ~ '.svg') }}" alt="DeadlineHub logo">
+    {% endfor %}
+</span>
+{% endmacro %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#6c8cff">
+    <title>{% block title %}DeadlineHub{% endblock %}</title>
+    <link rel="icon" href="{{ favicon_map[current_theme] }}?v={{ asset_version }}"
+          data-favicons='{{ favicon_map|tojson }}'
+          data-asset-version="{{ asset_version }}"
+          type="image/svg+xml">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v={{ asset_version }}">
+</head>
+<body class="{% if is_light_theme %}light {% endif %}theme-{{ current_theme }}">
+    <div class="page-glow page-glow-one"></div>
+    <div class="page-glow page-glow-two"></div>
+    {% if current_user %}
+    <header class="navbar">
+        <div class="container nav-inner">
+            <a class="brand" href="{{ url_for('home') }}">
+                {{ icon_logo() }}
+                <span class="brand-text">DeadlineHub</span>
+            </a>
+
+            <div class="nav-actions">
+                <a class="nav-link" href="{{ url_for('home') }}">Dashboard</a>
+                <a class="nav-link" href="{{ url_for('home') }}#calendar" data-open-calendar>Calendar</a>
+                <a class="nav-link" href="{{ url_for('notes') }}">Notes</a>
+                <a class="nav-link" href="{{ url_for('profile') }}">Profile</a>
+
+                <form id="theme-form" action="{{ url_for('theme') }}" method="POST">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="theme" value="{{ current_theme }}">
+                    <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch theme"
+                            title="{{ current_theme | capitalize }} — click to cycle themes">
+                        <span class="theme-icon moon">☾</span>
+                        <span class="theme-icon sun">☀</span>
+                        <span class="thumb"></span>
+                    </button>
+                </form>
+
+                <form class="nav-form" action="{{ url_for('logout') }}" method="POST">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button class="nav-btn" type="submit">Logout</button>
+                </form>
+            </div>
+        </div>
+    </header>
+    {% else %}
+    <div class="auth-topbar">
+        <a class="brand auth-brand-link" href="{{ url_for('login') }}">
+            {{ icon_logo() }}
+            <span class="brand-text">DeadlineHub</span>
+        </a>
+        <button class="theme-toggle auth-theme-toggle" type="button" data-theme-toggle aria-label="Switch theme" title="Switch between light and dark mode">
+            <span class="theme-icon moon">☾</span>
+            <span class="theme-icon sun">☀</span>
+            <span class="thumb"></span>
+        </button>
+    </div>
+    {% endif %}
+
+    <div class="flash-container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="toast {{ category }}">
+                    <span>{{ "✓" if category == "success" else "⚠" }}</span>
+                    <span>{{ message }}</span>
+                </div>
+            {% endfor %}
+        {% endwith %}
+    </div>
+
+    {% block content %}{% endblock %}
+
+    <script src="{{ url_for('static', filename='script.js') }}?v={{ asset_version }}"></script>
+</body>
+</html>

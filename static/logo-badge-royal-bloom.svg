@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="4 4 504 504" role="img" aria-label="DeadlineHub logo">
+  <defs>
+    <radialGradient id="bd_rb_gBg" cx="50%" cy="42%" r="72%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="55%" stop-color="#fbf2ff"/>
+      <stop offset="100%" stop-color="#f3e2fb"/>
+    </radialGradient>
+    <linearGradient id="bd_rb_gRing" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#a855f7"/>
+      <stop offset="100%" stop-color="#9333ea"/>
+    </linearGradient>
+    <linearGradient id="bd_rb_gHead" x1="0" y1="0" x2="1" y2="0.35">
+      <stop offset="0%" stop-color="#c084fc"/>
+      <stop offset="100%" stop-color="#9333ea"/>
+    </linearGradient>
+    <linearGradient id="bd_rb_gCap" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#a855f7"/>
+      <stop offset="100%" stop-color="#7e22ce"/>
+    </linearGradient>
+    <linearGradient id="bd_rb_gCheck" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#a855f7"/>
+      <stop offset="100%" stop-color="#9333ea"/>
+    </linearGradient>
+    <linearGradient id="bd_rb_gSw" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0%" stop-color="#c084fc"/>
+      <stop offset="100%" stop-color="#c026d3"/>
+    </linearGradient>
+    <linearGradient id="bd_rb_gCring" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#a855f7"/>
+      <stop offset="100%" stop-color="#c026d3"/>
+    </linearGradient>
+    <radialGradient id="bd_rb_gFace" cx="42%" cy="36%" r="80%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#f7ebfd"/>
+    </radialGradient>
+    <linearGradient id="bd_rb_gUnder" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#a855f7"/>
+      <stop offset="100%" stop-color="#c026d3"/>
+    </linearGradient>
+    <filter id="bd_rb_fGlow" x="-8%" y="-8%" width="116%" height="116%">
+      <feGaussianBlur stdDeviation="9"/>
+    </filter>
+  </defs>
+  <circle cx="256" cy="256" r="246" fill="url(#bd_rb_gBg)"/>
+  <circle cx="256" cy="256" r="246" fill="none" stroke="#c026d3" stroke-width="16"
+          opacity="0.15" filter="url(#bd_rb_fGlow)"/>
+  <circle cx="256" cy="256" r="246" fill="none" stroke="url(#bd_rb_gRing)" stroke-width="7"/>
+  <g fill="url(#bd_rb_gSw)">
+    <path d="M150,368 C88,326 78,218 158,148 C132,224 140,298 172,350 Z"/>
+    <path d="M362,368 C424,326 434,218 354,148 C380,224 372,298 340,350 Z"/>
+  </g>
+  <g transform="rotate(-6 250 235)">
+    <rect x="178" y="84" width="24" height="56" rx="12" fill="url(#bd_rb_gCap)"/>
+    <rect x="278" y="84" width="24" height="56" rx="12" fill="url(#bd_rb_gCap)"/>
+    <rect x="125" y="118" width="250" height="232" rx="30" fill="#ffffff"
+          stroke="rgba(180,120,220,0.45)" stroke-width="2"/>
+    <path d="M155,118 L345,118 Q375,118 375,148 L375,178 L125,178 L125,148 Q125,118 155,118 Z"
+          fill="url(#bd_rb_gHead)"/>
+    <g>
+    <rect x="156" y="194" width="52" height="38" rx="10" fill="#ecd6f8"/>
+      <rect x="224" y="194" width="52" height="38" rx="10" fill="#ecd6f8"/>
+      <rect x="292" y="194" width="52" height="38" rx="10" fill="#ecd6f8"/>
+      <rect x="156" y="245" width="52" height="38" rx="10" fill="#ecd6f8"/>
+      <rect x="224" y="245" width="52" height="38" rx="10" fill="url(#bd_rb_gCheck)"/>
+      <rect x="292" y="245" width="52" height="38" rx="10" fill="#ecd6f8"/>
+      <rect x="156" y="296" width="52" height="38" rx="10" fill="#ecd6f8"/>
+      <rect x="224" y="296" width="52" height="38" rx="10" fill="#ecd6f8"/>
+      <rect x="292" y="296" width="52" height="38" rx="10" fill="#ecd6f8"/>
+    </g>
+    <path d="M240,264 l9,10 l16,-18" fill="none" stroke="#ffffff" stroke-width="6.5"
+          stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g>
+    <circle cx="352" cy="322" r="60" fill="url(#bd_rb_gFace)" stroke="url(#bd_rb_gCring)" stroke-width="12"/>
+    <path d="M352,322 L352,286" fill="none" stroke="#331048" stroke-width="10.5" stroke-linecap="round"/>
+    <path d="M352,322 L379,334" fill="none" stroke="#331048" stroke-width="10.5" stroke-linecap="round"/>
+    <circle cx="352" cy="322" r="6" fill="#331048"/>
+  </g>
+</svg>

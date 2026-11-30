@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% from "base.html" import full_logo with context %}
+{% block title %}Login — DeadlineHub{% endblock %}
+
+{% block content %}
+<main class="auth-page">
+    <section class="auth-card">
+        <div class="auth-brand">
+            {{ full_logo() }}
+            <h1>Welcome to DeadlineHub</h1>
+            <p>Sign in and stay ahead of your deadlines.</p>
+        </div>
+
+        {% if error %}<div class="error-box">⚠ {{ error }}</div>{% endif %}
+
+        <div class="cookie-hint" data-cookie-hint hidden>
+            <strong>⚠ Your browser is blocking cookies here.</strong><br>
+            This embedded preview runs in a cross-site frame, and some browsers
+            (like Brave with Shields up) block the cookies sign-in needs.
+            <b>Open this preview in its own tab</b> (pop-out button) or lower
+            Shields for this site — or run the app locally with
+            <code>python app.py</code>.
+        </div>
+
+        <div class="auth-mode-tabs">
+            <button type="button" class="auth-mode-tab {% if login_mode != 'pin' %}active{% endif %}" data-login-mode="password">🔒 Password</button>
+            <button type="button" class="auth-mode-tab {% if login_mode == 'pin' %}active{% endif %}" data-login-mode="pin">🔢 PIN</button>
+        </div>
+
+        <form class="auth-form login-mode-form" data-login-form="password" method="POST" autocomplete="off" {% if login_mode == 'pin' %}hidden{% endif %}>
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="field">
+                <label for="email">Email</label>
+                <input id="email" name="email" type="email" placeholder="you@example.com" value="" autocomplete="off" data-login-clear required>
+            </div>
+            <div class="field">
+                <label for="password">Password</label>
+                <input id="password" name="password" type="password" placeholder="Your password" value="" autocomplete="new-password" data-login-clear required>
+            </div>
+            <button class="btn btn-primary" type="submit">Sign in →</button>
+            <a class="auth-secondary-link" href="{{ url_for('forgot_password') }}">Forgot password?</a>
+        </form>
+
+        <form class="auth-form login-mode-form" data-login-form="pin" action="{{ url_for('login_pin') }}" method="POST" autocomplete="off" {% if login_mode != 'pin' %}hidden{% endif %}>
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="field">
+                <label for="pin-email">Email</label>
+                <input id="pin-email" name="email" type="email" placeholder="you@example.com" value="" autocomplete="off" data-login-clear required>
+            </div>
+            <div class="field">
+                <label for="login-pin">6-digit PIN</label>
+                <input id="login-pin" name="pin" type="password" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="••••••" value="" autocomplete="off" data-login-clear required>
+            </div>
+            <button class="btn btn-primary" type="submit">Sign in with PIN →</button>
+            <a class="auth-secondary-link" href="{{ url_for('forgot_password') }}">Forgot password?</a>
+        </form>
+
+        <div class="auth-footer">
+            Don't have an account? <a href="{{ url_for('register') }}">Create one</a>
+        </div>
+    </section>
+</main>
+{% endblock %}

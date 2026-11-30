@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+{% from "base.html" import icon_logo with context %}
+{% block title %}Profile — DeadlineHub{% endblock %}
+
+{% block content %}
+<main class="profile-page container">
+    <section class="profile-heading">
+        <div>
+            <span class="eyebrow">ACCOUNT CENTER</span>
+            <h1>{{ icon_logo('logo-inline-sm') }}Profile &amp; Settings</h1>
+            <p>Manage your personal information and keep your account secure.</p>
+        </div>
+        <a class="btn btn-secondary" href="{{ url_for('home') }}">← Dashboard</a>
+    </section>
+
+    <div class="profile-grid">
+        <section class="panel profile-hero">
+            <div class="profile-avatar">{{ user["name"][0]|upper }}</div>
+            <h2>{{ user["name"] }}</h2>
+            <p class="profile-email">{{ user["email"] }}</p>
+            <div class="profile-status"><span></span> Account active</div>
+
+            <div class="mini-stat-grid profile-stats">
+                <div class="mini-stat"><strong>{{ stats["total"] or 0 }}</strong><span>Total</span></div>
+                <div class="mini-stat"><strong>{{ stats["completed"] or 0 }}</strong><span>Completed</span></div>
+                <div class="mini-stat"><strong>{{ stats["overdue"] or 0 }}</strong><span>Overdue</span></div>
+            </div>
+        </section>
+
+        <div class="profile-forms">
+            <section class="panel profile-form-panel">
+                <div class="section-head">
+                    <div>
+                        <span class="eyebrow">PERSONAL DETAILS</span>
+                        <h2>Edit profile</h2>
+                        <p>Update the name and email connected to your account.</p>
+                    </div>
+                </div>
+                <form method="POST" action="{{ url_for('update_profile') }}" class="auth-form" data-unsaved>
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <div class="field">
+                        <label for="profile-name">Name</label>
+                        <input id="profile-name" name="name" type="text" value="{{ user['name'] }}" required>
+                    </div>
+                    <div class="field">
+                        <label for="profile-email">Email</label>
+                        <input id="profile-email" name="email" type="email" value="{{ user['email'] }}" required>
+                    </div>
+                    <button class="btn btn-primary" type="submit">✓ Save profile</button>
+                </form>
+            </section>
+
+            <section class="panel profile-form-panel">
+                <div class="section-head">
+                    <div>
+                        <span class="eyebrow">SECURITY</span>
+                        <h2>Change password</h2>
+                        <p>Use your current password to set a new one.</p>
+                    </div>
+                </div>
+                <form method="POST" action="{{ url_for('change_password') }}" class="auth-form" data-unsaved>
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <div class="field">
+                        <label for="current-password">Current password</label>
+                        <input id="current-password" name="current_password" type="password" minlength="6" required>
+                    </div>
+                    <div class="field">
+                        <label for="new-password">New password</label>
+                        <input id="new-password" name="new_password" type="password" minlength="6" required>
+                    </div>
+                    <div class="field">
+                        <label for="confirm-password">Confirm new password</label>
+                        <input id="confirm-password" name="confirm_password" type="password" minlength="6" required>
+                    </div>
+                    <button class="btn btn-primary" type="submit">🔒 Update password</button>
+                </form>
+            </section>
+
+            <section class="panel profile-form-panel">
+                <div class="section-head">
+                    <div>
+                        <span class="eyebrow">PIN ACCESS</span>
+                        <h2>Login PIN</h2>
+                        <p>Set or change the 6-digit PIN used for PIN login and password recovery.</p>
+                    </div>
+                </div>
+                <form method="POST" action="{{ url_for('update_pin') }}" class="auth-form" autocomplete="off" data-unsaved>
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <div class="field">
+                        <label for="pin-current-password">Current password</label>
+                        <input id="pin-current-password" name="current_password" type="password" autocomplete="new-password" required>
+                    </div>
+                    <div class="field">
+                        <label for="profile-pin">New 6-digit PIN</label>
+                        <input id="profile-pin" name="pin" type="password" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="off" required>
+                    </div>
+                    <div class="field">
+                        <label for="profile-confirm-pin">Confirm PIN</label>
+                        <input id="profile-confirm-pin" name="confirm_pin" type="password" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="off" required>
+                    </div>
+                    <button class="btn btn-primary" type="submit">🔢 Save PIN</button>
+                </form>
+            </section>
+
+            <section class="panel account-actions-panel">
+                <div>
+                    <span class="eyebrow">ACCOUNT</span>
+                    <h2>Quick actions</h2>
+                </div>
+                <div class="quick-actions">
+                    <a class="quick-action" href="{{ url_for('home') }}">🏠 Dashboard</a>
+                    <a class="quick-action" href="{{ url_for('home') }}#calendar">📅 Calendar</a>
+                    <form class="quick-action-form" method="POST" action="{{ url_for('logout') }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button class="quick-action danger-action" type="submit">↪ Logout</button>
+                    </form>
+                </div>
+            </section>
+        </div>
+    </div>
+</main>
+{% endblock %}
